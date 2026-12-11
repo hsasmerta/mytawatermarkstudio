@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Myta Watermark Studio - Generator Watermark Resolusi Asli</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#090b10',
+                            900: '#10141d',
+                            800: '#181e2c',
+                            700: '#242d40',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- JSZip & FileSaver untuk Batch Download ZIP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Pola papan catur transparan untuk area pratinjau PNG */
+        .checkerboard-bg {
+            background-color: #151923;
+            background-image: 
+                linear-gradient(45deg, #1d2330 25%, transparent 25%), 
+                linear-gradient(-45deg, #1d2330 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #1d2330 75%), 
+                linear-gradient(-45deg, transparent 75%, #1d2330 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        }
+        html:not(.dark) .checkerboard-bg {
+            background-color: #f1f5f9;
+            background-image: 
+                linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+                linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+                linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+
+        /* Sembunyikan scrollbar di strip mobile agar tetap bersih */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Range Slider Styling yang ramah sentuhan jari */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            height: 28px;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+        }
+        html:not(.dark) input[type="range"]::-webkit-slider-runnable-track {
+            background: #cbd5e1;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #6366f1;
+            margin-top: -7px;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.55);
+            border: 2px solid #ffffff;
+            transition: transform 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.18);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-studio-950 text-slate-800 dark:text-slate-100 font-sans h-[100dvh] flex flex-col overflow-hidden select-none">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-200 dark:border-studio-800 bg-white/95 dark:bg-studio-900/95 backdrop-blur-md z-30 shrink-0">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-13 sm:h-16 py-2 flex items-center justify-between gap-2">
+            <!-- Brand (Locked Logo Myta Watermark Studio) -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-md shadow-indigo-900/25 shrink-0 select-none pointer-events-none">
+                    <svg viewBox="0 0 120 120" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Myta Watermark Studio">
+                        <defs>
+                            <linearGradient id="mytaBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#351164" />
+                                <stop offset="100%" stop-color="#170736" />
+                            </linearGradient>
+                            <linearGradient id="mytaRibbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#ff8fb1" />
+                                <stop offset="50%" stop-color="#f7479e" />
+                                <stop offset="100%" stop-color="#c338d6" />
+                            </linearGradient>
+                            <linearGradient id="mytaRibbonRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#d26bff" />
+                                <stop offset="100%" stop-color="#5d2de6" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="120" rx="28" fill="url(#mytaBgGrad)" />
+                        <!-- 4 Sudut Viewfinder -->
+                        <path d="M 32 45 L 32 33 Q 32 27 38 27 L 48 27" fill="none" stroke="#ece6ff" stroke-width="5.5" stroke-linecap="round" />
+                        <path d="M 88 45 L 88 33 Q 88 27 82 27 L 72 27" fill="none" stroke="#ece6ff" stroke-width="5.5" stroke-linecap="round" />
+                        <path d="M 32 75 L 32 87 Q 32 93 38 93 L 48 93" fill="none" stroke="#ece6ff" stroke-width="5.5" stroke-linecap="round" />
+                        <path d="M 88 75 L 88 87 Q 88 93 82 93 L 72 93" fill="none" stroke="#ece6ff" stroke-width="5.5" stroke-linecap="round" />
+                        <!-- Huruf M Pita 3D -->
+                        <path d="M 41 78 L 46 50 C 47 43 55 42 59 48 L 69 62 L 60 72 L 52 60 L 49 78 C 48 83 40 83 41 78 Z" fill="url(#mytaRibbonLeft)" />
+                        <path d="M 79 78 L 74 50 C 73 43 65 42 61 48 L 51 62 L 60 72 L 68 60 L 71 78 C 72 83 80 83 79 78 Z" fill="url(#mytaRibbonRight)" opacity="0.95" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-lg tracking-tight leading-tight flex items-center gap-1.5 truncate">
+                        <span class="truncate">Myta Watermark Studio</span>
+                        <span class="hidden sm:inline-flex text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/20 shrink-0">Lossless PNG</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+                        Resolusi 100% asli • Batch PNG
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons (Desktop & Tablet Besar) -->
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <!-- Toggle Theme -->
+                <button id="themeToggleBtn" title="Ganti Tema Gelap/Terang" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 text-slate-600 dark:text-slate-300 transition active:scale-95">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+
+                <!-- Download Single (Desktop Only - di mobile dipindah ke Bottom Action Bar) -->
+                <button id="downloadSingleBtn" disabled class="hidden lg:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-200 dark:bg-studio-800 text-slate-400 dark:text-slate-500 cursor-not-allowed transition active:scale-95">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh Foto Ini (PNG)</span>
+                </button>
+
+                <!-- Download Batch ZIP (Desktop Only - di mobile dipindah ke Bottom Action Bar) -->
+                <button id="downloadAllBtn" disabled class="hidden lg:flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600/40 text-white/50 cursor-not-allowed shadow-sm transition active:scale-95">
+                    <i data-lucide="archive" class="w-4 h-4"></i>
+                    <span>Unduh Semua (<span id="totalCountBadge">0</span>) ZIP</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden min-h-0">
+        
+        <!-- KOLOM KIRI (DESKTOP ONLY): Daftar Foto Sumber (Batch Queue) -->
+        <aside class="hidden lg:flex lg:col-span-3 border-r border-slate-200 dark:border-studio-800 bg-white dark:bg-studio-900/60 flex-col overflow-hidden">
+            <div class="p-4 border-b border-slate-200 dark:border-studio-800 flex items-center justify-between">
+                <div>
+                    <h2 class="font-semibold text-sm">1. Foto Sumber</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Ukuran asli tidak akan diubah</p>
+                </div>
+                <button id="clearPhotosBtn" class="hidden text-xs text-rose-500 hover:text-rose-400 font-medium px-2 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                    Hapus Semua
+                </button>
+            </div>
+
+            <!-- Dropzone Foto -->
+            <div class="p-3">
+                <label id="photoDropZone" class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 dark:border-studio-700 hover:border-indigo-500 dark:hover:border-indigo-500 rounded-2xl cursor-pointer bg-slate-50/70 dark:bg-studio-800/40 hover:bg-indigo-500/5 transition group text-center">
+                    <input type="file" id="photoInput" accept="image/*" multiple class="hidden">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-2 group-hover:scale-110 transition">
+                        <i data-lucide="image-plus" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Klik atau Tarik Foto ke Sini</span>
+                    <span class="text-[11px] text-slate-400 mt-0.5">Bisa pilih banyak foto sekaligus (JPG, PNG, WEBP)</span>
+                </label>
+            </div>
+
+            <!-- List Thumbnail Foto -->
+            <div id="photoListContainer" class="flex-1 overflow-y-auto px-3 pb-3 space-y-2">
+                <div id="emptyPhotoListHint" class="text-center py-8 px-4 text-xs text-slate-400">
+                    Belum ada foto diunggah.<br>Tambahkan foto untuk mulai memberi watermark.
+                </div>
+            </div>
+        </aside>
+
+        <!-- BAGIAN TENGAH (ATAS PADA MOBILE): Canvas Preview Interaktif -->
+        <section class="h-[38dvh] sm:h-[45dvh] lg:h-full lg:col-span-6 shrink-0 flex flex-col bg-slate-100 dark:bg-studio-950 overflow-hidden relative border-b lg:border-b-0 border-slate-200 dark:border-studio-800">
+            <!-- Toolbar Atas Canvas -->
+            <div class="px-2.5 sm:px-4 py-1.5 sm:py-2.5 bg-white/80 dark:bg-studio-900/80 backdrop-blur border-b border-slate-200 dark:border-studio-800 flex items-center justify-between gap-1.5 text-xs shrink-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-200/70 dark:bg-studio-800 font-medium text-slate-700 dark:text-slate-200 text-[10px] sm:text-xs shrink-0">
+                        <i data-lucide="maximize-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500"></i>
+                        <span class="hidden sm:inline">Dimensi Asli:</span>
+                        <strong id="dimensionBadge" class="font-mono text-indigo-600 dark:text-indigo-400">- × - px</strong>
+                    </span>
+                    <span id="activeFileNameBadge" class="text-slate-500 dark:text-slate-400 truncate max-w-[120px] sm:max-w-[200px] hidden md:inline"></span>
+                </div>
+
+                <!-- Kontrol Preview (Before/After & Zoom) -->
+                <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="compareHoldBtn" disabled class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-studio-800 active:bg-indigo-500 active:text-white hover:bg-indigo-500 hover:text-white disabled:opacity-40 disabled:pointer-events-none text-slate-700 dark:text-slate-200 text-[10px] sm:text-xs font-medium transition select-none" title="Tahan tombol untuk melihat foto asli tanpa watermark">
+                        <i data-lucide="eye" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                        <span>Asli</span>
+                    </button>
+
+                    <div class="flex items-center bg-slate-200/80 dark:bg-studio-800 rounded-lg p-0.5">
+                        <button id="zoomOutBtn" class="p-1 sm:p-1.5 hover:bg-white dark:hover:bg-studio-700 rounded-md transition" title="Perkecil Tampilan">
+                            <i data-lucide="zoom-out" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                        </button>
+                        <span id="zoomLabel" class="px-1 sm:px-1.5 font-mono text-[9px] sm:text-[11px] font-medium">Fit</span>
+                        <button id="zoomInBtn" class="p-1 sm:p-1.5 hover:bg-white dark:hover:bg-studio-700 rounded-md transition" title="Perbesar Tampilan">
+                            <i data-lucide="zoom-in" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                        </button>
+                        <button id="zoomFitBtn" class="px-1.5 py-1 text-[9px] sm:text-[10px] font-semibold hover:bg-white dark:hover:bg-studio-700 rounded-md transition" title="Sesuaikan Layar">
+                            Fit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Viewport Canvas -->
+            <div id="canvasViewport" class="flex-1 checkerboard-bg overflow-auto flex items-center justify-center p-2.5 sm:p-6 relative">
+                <!-- Placeholder saat belum ada foto -->
+                <div id="canvasEmptyState" class="text-center max-w-[290px] sm:max-w-sm p-3.5 sm:p-6 rounded-2xl bg-white/95 dark:bg-studio-900/95 backdrop-blur border border-slate-200 dark:border-studio-800 shadow-xl">
+                    <div class="w-9 h-9 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="sparkles" class="w-5 h-5 sm:w-7 sm:h-7"></i>
+                    </div>
+                    <h3 class="font-bold text-xs sm:text-base mb-1">Siap Menambahkan Watermark</h3>
+                    <p class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
+                        Pilih foto dari galeri HP Anda, lalu unggah logo watermark. Dimensi piksel asli 100% dipertahankan.
+                    </p>
+                    <button onclick="document.getElementById('photoInput').click()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition">
+                        + Pilih Foto dari Galeri
+                    </button>
+                </div>
+
+                <!-- Canvas Pratinjau -->
+                <div id="canvasWrapper" class="hidden relative shadow-2xl rounded-sm overflow-hidden ring-1 ring-black/10 dark:ring-white/10">
+                    <canvas id="previewCanvas" class="block cursor-move touch-none"></canvas>
+                </div>
+            </div>
+
+            <!-- Navigasi Cepat Antar Foto (Bawah Canvas) -->
+            <div id="canvasFooterNav" class="hidden px-3 py-1.5 sm:py-2 bg-white/95 dark:bg-studio-900/95 border-t border-slate-200 dark:border-studio-800 flex items-center justify-between text-xs shrink-0">
+                <button id="prevPhotoBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 active:scale-95 disabled:opacity-40 font-medium transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span>Prev</span>
+                </button>
+                <div class="text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-medium text-center truncate px-2">
+                    Foto <strong id="currentIndexLabel" class="text-slate-800 dark:text-white">1</strong> / <span id="totalIndexLabel">1</span>
+                    <span class="hidden sm:inline text-slate-400 ml-1">• Geser watermark langsung di foto</span>
+                </div>
+                <button id="nextPhotoBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 active:scale-95 disabled:opacity-40 font-medium transition">
+                    <span>Next</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- BAGIAN KANAN (BAWAH PADA MOBILE): Panel Kontrol Watermark & Tab Mobile -->
+        <aside class="flex-1 lg:h-full lg:col-span-3 border-l border-slate-200 dark:border-studio-800 bg-white dark:bg-studio-900/80 flex flex-col overflow-hidden min-h-0">
+            
+            <!-- MOBILE TAB BAR (Hanya muncul di HP/Tablet < lg) -->
+            <nav class="lg:hidden grid grid-cols-4 border-b border-slate-200 dark:border-studio-800 bg-slate-50 dark:bg-studio-900 shrink-0">
+                <button type="button" data-mobile-tab="photos" class="mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-500 bg-white dark:bg-studio-800/50 transition">
+                    <div class="relative">
+                        <i data-lucide="images" class="w-4 h-4 mb-0.5"></i>
+                        <span id="mobilePhotoCountPill" class="hidden absolute -top-1.5 -right-2.5 px-1 min-w-[16px] h-4 rounded-full bg-indigo-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+                    </div>
+                    <span>1. Foto</span>
+                </button>
+                <button type="button" data-mobile-tab="watermark" class="mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b-2 border-transparent transition">
+                    <i data-lucide="stamp" class="w-4 h-4 mb-0.5"></i>
+                    <span>2. Logo</span>
+                </button>
+                <button type="button" data-mobile-tab="position" class="mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b-2 border-transparent transition">
+                    <i data-lucide="layout-grid" class="w-4 h-4 mb-0.5"></i>
+                    <span>3. Posisi</span>
+                </button>
+                <button type="button" data-mobile-tab="adjust" class="mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b-2 border-transparent transition">
+                    <i data-lucide="sliders-horizontal" class="w-4 h-4 mb-0.5"></i>
+                    <span>4. Ukuran</span>
+                </button>
+            </nav>
+
+            <!-- Konten Scrollable Panel Kontrol -->
+            <div class="flex-1 overflow-y-auto p-3.5 sm:p-4 pb-6 lg:pb-6 space-y-5">
+                
+                <!-- TAB 1 MOBILE ONLY: Kelola Foto Utama (Batch) -->
+                <div id="mobileSectionPhotos" class="lg:hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="font-semibold text-sm">Daftar Foto (<span id="mobilePhotoTotalText">0</span>)</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ketuk foto untuk melihat pratinjau</p>
+                        </div>
+                        <button id="clearPhotosMobileBtn" class="hidden text-xs text-rose-500 font-medium px-2.5 py-1.5 rounded-lg bg-rose-500/10 active:scale-95 transition">
+                            Hapus Semua
+                        </button>
+                    </div>
+
+                    <!-- Strip Horizontal Foto + Tombol Tambah di Mobile -->
+                    <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" onclick="document.getElementById('photoInput').click()" class="w-20 h-20 rounded-xl border-2 border-dashed border-indigo-400 dark:border-indigo-500/60 bg-indigo-500/5 hover:bg-indigo-500/10 active:scale-95 flex flex-col items-center justify-center shrink-0 text-indigo-600 dark:text-indigo-400 transition">
+                            <i data-lucide="plus" class="w-6 h-6 mb-0.5"></i>
+                            <span class="text-[10px] font-semibold">Tambah</span>
+                        </button>
+
+                        <div id="mobilePhotoStrip" class="flex items-center gap-2.5">
+                            <!-- Item thumbnail horizontal dirender via JS -->
+                        </div>
+                    </div>
+
+                    <div id="mobileEmptyPhotoNote" class="p-3 rounded-xl bg-slate-100 dark:bg-studio-800/60 text-xs text-slate-500 dark:text-slate-400 text-center">
+                        Tekan tombol <strong>+ Tambah</strong> di atas untuk memilih foto dari galeri HP Anda.
+                    </div>
+                </div>
+
+                <!-- TAB 2: Upload Gambar Watermark -->
+                <div id="sectionWatermark" class="hidden lg:block space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold text-sm">Gambar Watermark</h2>
+                        <span class="text-[11px] text-slate-400">PNG Transparan disarankan</span>
+                    </div>
+
+                    <label id="wmDropZone" class="flex items-center gap-3 p-3.5 border-2 border-dashed border-slate-300 dark:border-studio-700 hover:border-indigo-500 active:border-indigo-500 rounded-2xl cursor-pointer bg-slate-50/70 dark:bg-studio-800/40 hover:bg-indigo-500/5 transition">
+                        <input type="file" id="watermarkInput" accept="image/*" class="hidden">
+                        <div id="wmPreviewBox" class="w-14 h-14 rounded-xl checkerboard-bg border border-slate-300 dark:border-studio-700 flex items-center justify-center overflow-hidden shrink-0">
+                            <i data-lucide="stamp" class="w-6 h-6 text-slate-400"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p id="wmFileName" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">Pilih Logo / Watermark</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Ketuk untuk unggah logo PNG, SVG, atau WEBP</p>
+                        </div>
+                    </label>
+
+                    <!-- Opsi Cepat Buat Watermark Teks Jika Belum Punya Gambar -->
+                    <div class="pt-0.5">
+                        <button id="toggleQuickTextWmBtn" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-medium bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 active:scale-[0.99] text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="type" class="w-4 h-4 text-indigo-500"></i>
+                            <span>Belum punya logo? Buat Watermark Teks Cepat</span>
+                        </button>
+                        <div id="quickTextWmPanel" class="hidden mt-2.5 p-3 rounded-xl bg-slate-100 dark:bg-studio-800/90 space-y-2.5 border border-slate-200 dark:border-studio-700">
+                            <input type="text" id="quickTextInput" value="© Myta Studio" placeholder="Ketik teks watermark..." class="w-full px-3 py-2 text-xs rounded-lg bg-white dark:bg-studio-900 border border-slate-300 dark:border-studio-700 focus:outline-none focus:border-indigo-500">
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="quickTextColor" value="#ffffff" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0">
+                                <button id="generateTextWmBtn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs font-semibold transition">
+                                    Gunakan Teks Ini
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fitur Kunci & Simpan Logo Watermark Permanen di Perangkat -->
+                    <div id="lockWatermarkBar" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div id="lockWmIconBox" class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="lockWmTitle" class="text-[11px] font-semibold text-slate-800 dark:text-slate-100 truncate">Simpan Logo untuk Nanti</p>
+                                    <p id="lockWmSubtitle" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Kunci agar tidak perlu upload ulang</p>
+                                </div>
+                            </div>
+                            <button id="toggleLockWmBtn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shrink-0 transition shadow-sm">
+                                Kunci Logo
+                            </button>
+                        </div>
+                        <!-- Cadangan File Preset jika dibuka di Google Sites Iframe yang terisolasi -->
+                        <div class="pt-1.5 border-t border-amber-500/20 flex items-center justify-between gap-2">
+                            <button id="exportPresetBtn" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-medium bg-white/80 dark:bg-studio-800 hover:bg-indigo-500 hover:text-white text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-studio-700 flex items-center justify-center gap-1 transition">
+                                <i data-lucide="save" class="w-3 h-3"></i>
+                                <span>Simpan File Preset</span>
+                            </button>
+                            <label class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-medium bg-white/80 dark:bg-studio-800 hover:bg-indigo-500 hover:text-white text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-studio-700 flex items-center justify-center gap-1 cursor-pointer transition">
+                                <input type="file" id="importPresetInput" accept=".json,application/json" class="hidden">
+                                <i data-lucide="folder-open" class="w-3 h-3"></i>
+                                <span>Muat File Preset</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="hidden lg:block border-slate-200 dark:border-studio-800">
+
+                <!-- TAB 3: Posisi & Mode Penempatan -->
+                <div id="sectionPosition" class="hidden lg:block space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold text-sm">Posisi & Mode</h2>
+                        <button id="resetSettingsBtn" type="button" class="text-xs text-slate-400 hover:text-indigo-500 active:scale-95 transition">Reset</button>
+                    </div>
+
+                    <!-- Switch Mode Tunggal vs Pola Penuh (Tiled) -->
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-studio-800">
+                        <button id="modeSingleBtn" type="button" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-studio-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition">
+                            Tunggal
+                        </button>
+                        <button id="modeTiledBtn" type="button" class="py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5">
+                            <span id="tiledModeIcon"><i data-lucide="grid" class="w-3.5 h-3.5"></i></span>
+                            <span>Mode Pola</span>
+                        </button>
+                    </div>
+
+                    <!-- Grid 9 Titik Posisi Cepat (Hanya tampil pada mode tunggal) -->
+                    <div id="gridPositionControls" class="space-y-2">
+                        <div class="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-slate-100 dark:bg-studio-800/70 max-w-[230px] mx-auto">
+                            <button type="button" data-anchor="top-left" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Kiri Atas">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="top-center" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Tengah Atas">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="top-right" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Kanan Atas">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="middle-left" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Kiri Tengah">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="center" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Tengah Foto">
+                                <span class="w-3 h-3 rounded-full border-2 border-current"></span>
+                            </button>
+                            <button type="button" data-anchor="middle-right" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Kanan Tengah">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="bottom-left" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Kiri Bawah">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="bottom-center" class="anchor-btn h-11 rounded-xl bg-white/80 dark:bg-studio-700/60 hover:bg-indigo-500 hover:text-white active:scale-95 flex items-center justify-center transition" title="Tengah Bawah">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                            <button type="button" data-anchor="bottom-right" class="anchor-btn h-11 rounded-xl bg-indigo-600 text-white shadow-sm active:scale-95 flex items-center justify-center transition" title="Kanan Bawah (Default)">
+                                <span class="w-2.5 h-2.5 rounded-full bg-current"></span>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-center text-slate-400">Ketuk titik cepat atau geser logo langsung di foto</p>
+                    </div>
+                </div>
+
+                <hr class="hidden lg:block border-slate-200 dark:border-studio-800">
+
+                <!-- TAB 4: Slider Ukuran, Opasitas, Margin & Rotasi -->
+                <div id="sectionAdjust" class="hidden lg:block space-y-3.5">
+                    <h2 class="font-semibold text-sm lg:hidden">Ukuran & Transparansi</h2>
+
+                    <!-- Ukuran / Skala -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Ukuran Watermark</span>
+                            <span id="scaleValLabel" class="font-mono font-semibold text-indigo-500">20%</span>
+                        </div>
+                        <input type="range" id="scaleSlider" min="3" max="100" value="20" class="w-full">
+                    </div>
+
+                    <!-- Transparansi / Opacity -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Transparansi (Opacity)</span>
+                            <span id="opacityValLabel" class="font-mono font-semibold text-indigo-500">85%</span>
+                        </div>
+                        <input type="range" id="opacitySlider" min="5" max="100" value="85" class="w-full">
+                    </div>
+
+                    <!-- Margin / Jarak Tepi -->
+                    <div id="marginControlGroup">
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Jarak dari Tepi (Margin)</span>
+                            <span id="marginValLabel" class="font-mono font-semibold text-indigo-500">4%</span>
+                        </div>
+                        <input type="range" id="marginSlider" min="0" max="25" value="4" class="w-full">
+                    </div>
+
+                    <!-- Jarak Antar Pola (Hanya saat Mode Pola) -->
+                    <div id="tileGapControlGroup" class="hidden">
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Kerapatan Pola</span>
+                            <span id="tileGapValLabel" class="font-mono font-semibold text-indigo-500">150%</span>
+                        </div>
+                        <input type="range" id="tileGapSlider" min="60" max="350" value="150" class="w-full">
+                    </div>
+
+                    <!-- Rotasi -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-0.5">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">Rotasi Sudut</span>
+                            <span id="rotationValLabel" class="font-mono font-semibold text-indigo-500">0°</span>
+                        </div>
+                        <input type="range" id="rotationSlider" min="-180" max="180" value="0" class="w-full">
+                    </div>
+
+                    <!-- Info Terapkan ke Semua -->
+                    <div class="pt-1">
+                        <button id="applyAllBtn" type="button" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-[0.99] text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Terapkan Pengaturan ke Semua Foto</span>
+                        </button>
+                        <p class="text-[11px] text-slate-400 text-center mt-2">
+                            Pengaturan proporsional otomatis menyesuaikan setiap dimensi foto saat ekspor.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM ACTION BAR KHUSUS MOBILE & LAYAR KECIL (Sticky di Paling Bawah) -->
+            <div class="lg:hidden shrink-0 bg-white/95 dark:bg-studio-900/95 backdrop-blur-md border-t border-slate-200 dark:border-studio-800 px-3 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.35)] z-20">
+                <div class="grid grid-cols-2 gap-2">
+                    <!-- Download 1 Foto Aktif -->
+                    <button id="downloadSingleBtnMobile" disabled class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-studio-800 text-slate-400 dark:text-slate-500 border border-slate-200/80 dark:border-studio-700 cursor-not-allowed transition active:scale-[0.98]">
+                        <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Unduh PNG Ini</span>
+                    </button>
+
+                    <!-- Download Semua ZIP -->
+                    <button id="downloadAllBtnMobile" disabled class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600/40 text-white/50 cursor-not-allowed shadow-sm transition active:scale-[0.98]">
+                        <i data-lucide="archive" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Semua ZIP (<span id="totalCountBadgeMobile">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Modal Progress Ekspor Batch -->
+    <div id="progressModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-studio-900 border border-slate-200 dark:border-studio-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center mx-auto mb-3 animate-pulse">
+                <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1">Memproses Resolusi Penuh...</h3>
+            <p id="progressStatusText" class="text-xs text-slate-500 dark:text-slate-400 mb-4">Merender gambar PNG 1/10</p>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-studio-800 rounded-full overflow-hidden">
+                <div id="progressBarFill" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center w-[90%] max-w-sm"></div>
+
+    <script>
+        // Inisialisasi Lucide Icons
+        lucide.createIcons();
+
+        // State Utama Aplikasi
+        const STORAGE_WM_KEY = 'myta_saved_watermark_v1';
+        const state = {
+            photos: [], // { id, name, baseName, img, width, height, thumbUrl }
+            activeIndex: -1,
+            watermarkImg: null,
+            watermarkDataUrl: null,
+            watermarkName: '',
+            isWatermarkLocked: false,
+            zoom: 'fit',
+            isComparingOriginal: false,
+            isDraggingWatermark: false,
+            dragStartOffset: { x: 0, y: 0 },
+            activeMobileTab: 'photos',
+            settings: {
+                mode: 'single', // 'single' | 'tiled'
+                anchor: 'bottom-right', // 'top-left' ... 'custom'
+                customNormX: 0.85,
+                customNormY: 0.85,
+                scale: 20,       // Persentase terhadap sisi terpendek/lebar foto
+                opacity: 85,     // 0 - 100
+                margin: 4,       // Persentase dari tepi
+                tileGap: 150,    // Persentase jarak pola
+                rotation: 0      // -180 sampai 180 derajat
+            }
+        };
+
+        // Referensi Elemen DOM
+        const els = {
+            photoInput: document.getElementById('photoInput'),
+            photoDropZone: document.getElementById('photoDropZone'),
+            photoListContainer: document.getElementById('photoListContainer'),
+            emptyPhotoListHint: document.getElementById('emptyPhotoListHint'),
+            clearPhotosBtn: document.getElementById('clearPhotosBtn'),
+            
+            // Elemen Mobile Khusus
+            mobilePhotoStrip: document.getElementById('mobilePhotoStrip'),
+            mobileEmptyPhotoNote: document.getElementById('mobileEmptyPhotoNote'),
+            mobilePhotoTotalText: document.getElementById('mobilePhotoTotalText'),
+            mobilePhotoCountPill: document.getElementById('mobilePhotoCountPill'),
+            clearPhotosMobileBtn: document.getElementById('clearPhotosMobileBtn'),
+            mobileTabBtns: document.querySelectorAll('.mobile-tab-btn'),
+            mobileSectionPhotos: document.getElementById('mobileSectionPhotos'),
+            sectionWatermark: document.getElementById('sectionWatermark'),
+            sectionPosition: document.getElementById('sectionPosition'),
+            sectionAdjust: document.getElementById('sectionAdjust'),
+
+            watermarkInput: document.getElementById('watermarkInput'),
+            wmDropZone: document.getElementById('wmDropZone'),
+            wmPreviewBox: document.getElementById('wmPreviewBox'),
+            wmFileName: document.getElementById('wmFileName'),
+
+            toggleQuickTextWmBtn: document.getElementById('toggleQuickTextWmBtn'),
+            quickTextWmPanel: document.getElementById('quickTextWmPanel'),
+            quickTextInput: document.getElementById('quickTextInput'),
+            quickTextColor: document.getElementById('quickTextColor'),
+            generateTextWmBtn: document.getElementById('generateTextWmBtn'),
+
+            lockWatermarkBar: document.getElementById('lockWatermarkBar'),
+            lockWmIconBox: document.getElementById('lockWmIconBox'),
+            lockWmTitle: document.getElementById('lockWmTitle'),
+            lockWmSubtitle: document.getElementById('lockWmSubtitle'),
+            toggleLockWmBtn: document.getElementById('toggleLockWmBtn'),
+            exportPresetBtn: document.getElementById('exportPresetBtn'),
+            importPresetInput: document.getElementById('importPresetInput'),
+
+            canvasViewport: document.getElementById('canvasViewport'),
+            canvasEmptyState: document.getElementById('canvasEmptyState'),
+            canvasWrapper: document.getElementById('canvasWrapper'),
+            previewCanvas: document.getElementById('previewCanvas'),
+            canvasFooterNav: document.getElementById('canvasFooterNav'),
+
+            dimensionBadge: document.getElementById('dimensionBadge'),
+            activeFileNameBadge: document.getElementById('activeFileNameBadge'),
+            currentIndexLabel: document.getElementById('currentIndexLabel'),
+            totalIndexLabel: document.getElementById('totalIndexLabel'),
+            totalCountBadge: document.getElementById('totalCountBadge'),
+            totalCountBadgeMobile: document.getElementById('totalCountBadgeMobile'),
+
+            prevPhotoBtn: document.getElementById('prevPhotoBtn'),
+            nextPhotoBtn: document.getElementById('nextPhotoBtn'),
+            compareHoldBtn: document.getElementById('compareHoldBtn'),
+            zoomOutBtn: document.getElementById('zoomOutBtn'),
+            zoomInBtn: document.getElementById('zoomInBtn'),
+            zoomFitBtn: document.getElementById('zoomFitBtn'),
+            zoomLabel: document.getElementById('zoomLabel'),
+
+            modeSingleBtn: document.getElementById('modeSingleBtn'),
+            modeTiledBtn: document.getElementById('modeTiledBtn'),
+            gridPositionControls: document.getElementById('gridPositionControls'),
+            anchorBtns: document.querySelectorAll('.anchor-btn'),
+
+            scaleSlider: document.getElementById('scaleSlider'),
+            opacitySlider: document.getElementById('opacitySlider'),
+            marginSlider: document.getElementById('marginSlider'),
+            tileGapSlider: document.getElementById('tileGapSlider'),
+            rotationSlider: document.getElementById('rotationSlider'),
+
+            scaleValLabel: document.getElementById('scaleValLabel'),
+            opacityValLabel: document.getElementById('opacityValLabel'),
+            marginValLabel: document.getElementById('marginValLabel'),
+            tileGapValLabel: document.getElementById('tileGapValLabel'),
+            rotationValLabel: document.getElementById('rotationValLabel'),
+
+            marginControlGroup: document.getElementById('marginControlGroup'),
+            tileGapControlGroup: document.getElementById('tileGapControlGroup'),
+
+            resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+            applyAllBtn: document.getElementById('applyAllBtn'),
+            downloadSingleBtn: document.getElementById('downloadSingleBtn'),
+            downloadAllBtn: document.getElementById('downloadAllBtn'),
+            downloadSingleBtnMobile: document.getElementById('downloadSingleBtnMobile'),
+            downloadAllBtnMobile: document.getElementById('downloadAllBtnMobile'),
+
+            progressModal: document.getElementById('progressModal'),
+            progressStatusText: document.getElementById('progressStatusText'),
+            progressBarFill: document.getElementById('progressBarFill'),
+            toastContainer: document.getElementById('toastContainer'),
+            themeToggleBtn: document.getElementById('themeToggleBtn'),
+        };
+
+        const previewCtx = els.previewCanvas.getContext('2d');
+
+        // Sistem Navigasi Tab Mobile
+        function switchMobileTab(tabName) {
+            state.activeMobileTab = tabName;
+
+            // Update gaya tombol tab
+            els.mobileTabBtns.forEach(btn => {
+                const isTarget = btn.dataset.mobileTab === tabName;
+                if (isTarget) {
+                    btn.className = "mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 border-b-2 border-indigo-500 bg-white dark:bg-studio-800/50 transition";
+                } else {
+                    btn.className = "mobile-tab-btn flex flex-col items-center justify-center py-2 text-[11px] font-medium text-slate-500 dark:text-slate-400 border-b-2 border-transparent transition";
+                }
+            });
+
+            // Tampilkan/sembunyikan section pada layar < lg
+            const sections = {
+                photos: els.mobileSectionPhotos,
+                watermark: els.sectionWatermark,
+                position: els.sectionPosition,
+                adjust: els.sectionAdjust
+            };
+
+            Object.entries(sections).forEach(([key, el]) => {
+                if (!el) return;
+                if (key === tabName) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        els.mobileTabBtns.forEach(btn => {
+            btn.addEventListener('click', () => switchMobileTab(btn.dataset.mobileTab));
+        });
+
+        // Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const colors = {
+                info: 'bg-slate-900 dark:bg-studio-800 text-white border-slate-700',
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                warning: 'bg-amber-600 text-white border-amber-500'
+            };
+            toast.className = `px-4 py-2.5 rounded-xl text-xs font-medium shadow-xl border ${colors[type] || colors.info} transition-all duration-300 transform translate-y-2 opacity-0 text-center`;
+            toast.textContent = message;
+            els.toastContainer.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Toggle Tema Gelap / Terang
+        els.themeToggleBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Helper Memuat Gambar dari File
+        function loadImageFromFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    const img = new Image();
+                    img.onload = () => {
+                        resolve({ img, url: dataUrl, width: img.naturalWidth, height: img.naturalHeight });
+                    };
+                    img.onerror = (err) => reject(err);
+                    img.src = dataUrl;
+                };
+                reader.onerror = (err) => reject(err);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Helper Kompresi Ringan DataURL Khusus Penyimpanan LocalStorage (Maks 1024px agar muat kuota)
+        function createStorageFriendlyDataUrl(img) {
+            const maxDim = 1024;
+            let w = img.naturalWidth;
+            let h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            return c.toDataURL('image/png');
+        }
+
+        // Perbarui UI Status Kunci Logo Watermark
+        function updateWatermarkLockUI() {
+            if (!state.watermarkImg) {
+                els.lockWatermarkBar.classList.add('hidden');
+                return;
+            }
+            els.lockWatermarkBar.classList.remove('hidden');
+
+            if (state.isWatermarkLocked) {
+                els.lockWatermarkBar.className = "p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2";
+                els.lockWmIconBox.className = "w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0";
+                els.lockWmIconBox.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i>`;
+                els.lockWmTitle.textContent = "Logo Terkunci & Tersimpan";
+                els.lockWmSubtitle.textContent = "Tersimpan di browser (IndexedDB + Local)";
+                els.toggleLockWmBtn.textContent = "Buka Kunci";
+                els.toggleLockWmBtn.className = "px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-200 dark:bg-studio-700 hover:bg-rose-500 hover:text-white text-slate-700 dark:text-slate-200 active:scale-95 shrink-0 transition";
+            } else {
+                els.lockWatermarkBar.className = "p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-2";
+                els.lockWmIconBox.className = "w-7 h-7 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0";
+                els.lockWmIconBox.innerHTML = `<i data-lucide="unlock" class="w-3.5 h-3.5"></i>`;
+                els.lockWmTitle.textContent = "Simpan Logo untuk Nanti";
+                els.lockWmSubtitle.textContent = "Kunci agar tidak perlu upload ulang";
+                els.toggleLockWmBtn.textContent = "Kunci Logo";
+                els.toggleLockWmBtn.className = "px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shrink-0 transition shadow-sm";
+            }
+            lucide.createIcons();
+        }
+
+        // Helper IndexedDB (lebih tahan banting dibanding localStorage saja di Chrome & WebView)
+        function openWatermarkDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+                const req = indexedDB.open('MytaWatermarkStudioDB', 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains('presets')) {
+                        db.createObjectStore('presets');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function writeToIndexedDB(key, val) {
+            try {
+                const db = await openWatermarkDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('presets', 'readwrite');
+                    tx.objectStore('presets').put(val, key);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function readFromIndexedDB(key) {
+            try {
+                const db = await openWatermarkDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction('presets', 'readonly');
+                    const req = tx.objectStore('presets').get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function deleteFromIndexedDB(key) {
+            try {
+                const db = await openWatermarkDB();
+                const tx = db.transaction('presets', 'readwrite');
+                tx.objectStore('presets').delete(key);
+            } catch (e) {}
+        }
+
+        async function saveLockedWatermarkToStorage() {
+            if (!state.watermarkImg) return;
+            const safeDataUrl = createStorageFriendlyDataUrl(state.watermarkImg);
+            const payload = {
+                name: state.watermarkName || 'Logo Tersimpan.png',
+                dataUrl: safeDataUrl,
+                settings: state.settings
+            };
+            const serialized = JSON.stringify(payload);
+
+            // Simpan ke 3 lapis penyimpanan sekaligus (IndexedDB + localStorage + window.name)
+            const idbOk = await writeToIndexedDB(STORAGE_WM_KEY, payload);
+            let lsOk = false;
+            try {
+                localStorage.setItem(STORAGE_WM_KEY, serialized);
+                lsOk = true;
+            } catch (e) {}
+            try {
+                window.name = 'MYTA_WM_CACHE:' + serialized;
+            } catch (e) {}
+
+            if (idbOk || lsOk) {
+                state.isWatermarkLocked = true;
+                updateWatermarkLockUI();
+                showToast('Logo watermark dikunci & tersimpan di perangkat!', 'success');
+            } else {
+                showToast('Browser memblokir penyimpanan otomatis di iframe. Gunakan tombol "Simpan File Preset".', 'warning');
+            }
+        }
+
+        async function unlockAndClearStoredWatermark() {
+            await deleteFromIndexedDB(STORAGE_WM_KEY);
+            try { localStorage.removeItem(STORAGE_WM_KEY); } catch (e) {}
+            try {
+                if (window.name && window.name.startsWith('MYTA_WM_CACHE:')) window.name = '';
+            } catch (e) {}
+            state.isWatermarkLocked = false;
+            updateWatermarkLockUI();
+            showToast('Kunci logo dilepas dari penyimpanan perangkat.');
+        }
+
+        // Ekspor & Impor File Preset (.json) sebagai cadangan permanen lintas perangkat/iframe
+        els.exportPresetBtn.addEventListener('click', () => {
+            if (!state.watermarkImg) return;
+            const safeDataUrl = createStorageFriendlyDataUrl(state.watermarkImg);
+            const payload = {
+                app: 'MytaWatermarkStudio',
+                name: state.watermarkName || 'Logo Preset.png',
+                dataUrl: safeDataUrl,
+                settings: state.settings
+            };
+            const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+            triggerBlobDownload(blob, `Myta_Logo_Preset.json`);
+            showToast('File preset logo berhasil diunduh!', 'success');
+        });
+
+        els.importPresetInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    if (!parsed || !parsed.dataUrl) throw new Error('Format tidak valid');
+                    applyRestoredPayload(parsed, true);
+                    showToast('Preset logo berhasil dimuat!', 'success');
+                } catch (err) {
+                    showToast('File preset tidak valid.', 'warning');
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        els.toggleLockWmBtn.addEventListener('click', () => {
+            if (state.isWatermarkLocked) {
+                unlockAndClearStoredWatermark();
+            } else {
+                saveLockedWatermarkToStorage();
+            }
+        });
+
+        function applyRestoredPayload(parsed, alsoPersist = false) {
+            const img = new Image();
+            img.onload = () => {
+                state.watermarkImg = img;
+                state.watermarkDataUrl = parsed.dataUrl;
+                state.watermarkName = parsed.name || 'Logo Tersimpan.png';
+                state.isWatermarkLocked = true;
+
+                els.wmFileName.textContent = state.watermarkName;
+                els.wmPreviewBox.innerHTML = `<img src="${parsed.dataUrl}" class="w-full h-full object-contain p-1">`;
+
+                if (parsed.settings) {
+                    state.settings = { ...state.settings, ...parsed.settings };
+                    syncControlsFromSettings();
+                }
+
+                updateWatermarkLockUI();
+                renderPreview();
+                if (alsoPersist) saveLockedWatermarkToStorage();
+            };
+            img.src = parsed.dataUrl;
+        }
+
+        // Muat Otomatis Logo Terkunci Saat Aplikasi Dibuka (Cek IndexedDB -> localStorage -> window.name)
+        async function restoreLockedWatermarkOnBoot() {
+            try {
+                let parsed = await readFromIndexedDB(STORAGE_WM_KEY);
+
+                if (!parsed) {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_WM_KEY);
+                        if (raw) parsed = JSON.parse(raw);
+                    } catch (e) {}
+                }
+
+                if (!parsed && window.name && window.name.startsWith('MYTA_WM_CACHE:')) {
+                    try {
+                        parsed = JSON.parse(window.name.slice('MYTA_WM_CACHE:'.length));
+                    } catch (e) {}
+                }
+
+                if (parsed && parsed.dataUrl) {
+                    applyRestoredPayload(parsed, false);
+                }
+            } catch (e) {
+                console.warn('Gagal memulihkan logo tersimpan:', e);
+            }
+        }
+
+        function syncControlsFromSettings() {
+            els.scaleSlider.value = state.settings.scale;
+            els.opacitySlider.value = state.settings.opacity;
+            els.marginSlider.value = state.settings.margin;
+            els.tileGapSlider.value = state.settings.tileGap;
+            els.rotationSlider.value = state.settings.rotation;
+
+            els.scaleValLabel.textContent = `${state.settings.scale}%`;
+            els.opacityValLabel.textContent = `${state.settings.opacity}%`;
+            els.marginValLabel.textContent = `${state.settings.margin}%`;
+            els.tileGapValLabel.textContent = `${state.settings.tileGap}%`;
+            els.rotationValLabel.textContent = `${state.settings.rotation}°`;
+
+            if (state.settings.mode === 'tiled') {
+                els.modeTiledBtn.className = "py-2 px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-studio-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition flex items-center justify-center gap-1.5";
+                els.modeSingleBtn.className = "py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+                els.gridPositionControls.classList.add('hidden');
+                els.marginControlGroup.classList.add('hidden');
+                els.tileGapControlGroup.classList.remove('hidden');
+            }
+
+            els.anchorBtns.forEach(b => {
+                if (b.dataset.anchor === state.settings.anchor) {
+                    b.classList.remove('bg-white/80', 'dark:bg-studio-700/60');
+                    b.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                } else {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white/80', 'dark:bg-studio-700/60');
+                }
+            });
+        }
+
+        // Unggah Foto Sumber (Single / Batch)
+        async function handlePhotoFiles(fileList) {
+            const validFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+            if (validFiles.length === 0) {
+                showToast('Pilih file gambar yang valid (JPG, PNG, WEBP).', 'warning');
+                return;
+            }
+
+            let addedCount = 0;
+            for (const file of validFiles) {
+                try {
+                    const loaded = await loadImageFromFile(file);
+                    const baseName = file.name.replace(/\.[^/.]+$/, '');
+                    state.photos.push({
+                        id: crypto.randomUUID(),
+                        name: file.name,
+                        baseName,
+                        img: loaded.img,
+                        width: loaded.width,
+                        height: loaded.height,
+                        thumbUrl: loaded.url
+                    });
+                    addedCount++;
+                } catch (e) {
+                    console.error('Gagal memuat foto:', file.name, e);
+                }
+            }
+
+            if (addedCount > 0) {
+                if (state.activeIndex === -1) {
+                    state.activeIndex = 0;
+                }
+                renderPhotoList();
+                selectPhoto(state.activeIndex);
+                updateExportButtonsState();
+                showToast(`${addedCount} foto berhasil dimuat dalam resolusi asli.`, 'success');
+
+                // Alur Cerdas Mobile:
+                // Jika logo belum ada -> arahkan ke Tab 2 (Logo)
+                // Jika logo sudah terkunci/tersimpan -> langsung arahkan ke Tab 3 (Posisi) agar user bisa langsung cek/atur letak watermark
+                if (window.innerWidth < 1024) {
+                    if (!state.watermarkImg) {
+                        switchMobileTab('watermark');
+                    } else {
+                        switchMobileTab('position');
+                    }
+                }
+            }
+        }
+
+        // Unggah Gambar Watermark
+        async function handleWatermarkFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Pilih file gambar watermark yang valid.', 'warning');
+                return;
+            }
+            try {
+                const loaded = await loadImageFromFile(file);
+                state.watermarkImg = loaded.img;
+                state.watermarkDataUrl = loaded.url;
+                state.watermarkName = file.name;
+                els.wmFileName.textContent = file.name;
+                els.wmPreviewBox.innerHTML = `<img src="${loaded.url}" class="w-full h-full object-contain p-1">`;
+
+                // Jika sebelumnya dalam mode terkunci, otomatis perbarui penyimpanan dengan logo baru
+                if (state.isWatermarkLocked) {
+                    saveLockedWatermarkToStorage();
+                } else {
+                    updateWatermarkLockUI();
+                }
+
+                renderPreview();
+                showToast('Logo watermark berhasil diterapkan!', 'success');
+            } catch (e) {
+                showToast('Gagal memuat gambar watermark.', 'warning');
+            }
+        }
+
+        // Buat Watermark Teks Cepat sebagai Gambar PNG
+        els.toggleQuickTextWmBtn.addEventListener('click', () => {
+            els.quickTextWmPanel.classList.toggle('hidden');
+        });
+
+        els.generateTextWmBtn.addEventListener('click', () => {
+            const text = els.quickTextInput.value.trim() || '© Myta Studio';
+            const color = els.quickTextColor.value || '#ffffff';
+
+            const tempCanvas = document.createElement('canvas');
+            const tCtx = tempCanvas.getContext('2d');
+            const fontSize = 96;
+            tCtx.font = `700 ${fontSize}px Inter, sans-serif`;
+            const metrics = tCtx.measureText(text);
+
+            const pad = 28;
+            tempCanvas.width = Math.ceil(metrics.width + pad * 2);
+            tempCanvas.height = Math.ceil(fontSize * 1.4 + pad * 2);
+
+            tCtx.font = `700 ${fontSize}px Inter, sans-serif`;
+            tCtx.textBaseline = 'middle';
+            tCtx.textAlign = 'center';
+
+            // Bayangan halus agar terbaca di latar terang maupun gelap
+            tCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            tCtx.shadowBlur = 12;
+            tCtx.shadowOffsetX = 3;
+            tCtx.shadowOffsetY = 3;
+
+            tCtx.fillStyle = color;
+            tCtx.fillText(text, tempCanvas.width / 2, tempCanvas.height / 2);
+
+            const dataUrl = tempCanvas.toDataURL('image/png');
+            const img = new Image();
+            img.onload = () => {
+                state.watermarkImg = img;
+                state.watermarkDataUrl = dataUrl;
+                state.watermarkName = `Teks: "${text}"`;
+                els.wmFileName.textContent = state.watermarkName;
+                els.wmPreviewBox.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-contain p-1">`;
+
+                if (state.isWatermarkLocked) {
+                    saveLockedWatermarkToStorage();
+                } else {
+                    updateWatermarkLockUI();
+                }
+
+                renderPreview();
+                showToast('Watermark teks berhasil dibuat!', 'success');
+            };
+            img.src = dataUrl;
+        });
+
+        // Render Daftar Thumbnail Foto (Desktop List & Mobile Strip)
+        function renderPhotoList() {
+            const hasPhotos = state.photos.length > 0;
+            
+            // Update Desktop List
+            els.photoListContainer.innerHTML = '';
+            if (!hasPhotos) {
+                els.photoListContainer.appendChild(els.emptyPhotoListHint);
+                els.clearPhotosBtn.classList.add('hidden');
+            } else {
+                els.clearPhotosBtn.classList.remove('hidden');
+                state.photos.forEach((photo, idx) => {
+                    const isActive = idx === state.activeIndex;
+                    const item = document.createElement('div');
+                    item.className = `flex items-center gap-2.5 p-2 rounded-xl border cursor-pointer transition group ${
+                        isActive 
+                            ? 'bg-indigo-500/10 border-indigo-500 text-indigo-600 dark:text-indigo-300' 
+                            : 'bg-slate-50 dark:bg-studio-800/50 border-transparent hover:border-slate-300 dark:hover:border-studio-700'
+                    }`;
+                    item.innerHTML = `
+                        <img src="${photo.thumbUrl}" class="w-11 h-11 rounded-lg object-cover bg-slate-200 dark:bg-studio-800 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-semibold truncate text-slate-800 dark:text-slate-100">${photo.name}</p>
+                            <p class="text-[11px] font-mono text-slate-400">${photo.width} × ${photo.height} px</p>
+                        </div>
+                        <button type="button" data-remove-idx="${idx}" title="Hapus foto ini" class="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    `;
+
+                    item.addEventListener('click', (e) => {
+                        const removeBtn = e.target.closest('[data-remove-idx]');
+                        if (removeBtn) {
+                            e.stopPropagation();
+                            removePhoto(Number(removeBtn.dataset.removeIdx));
+                            return;
+                        }
+                        selectPhoto(idx);
+                    });
+
+                    els.photoListContainer.appendChild(item);
+                });
+            }
+
+            // Update Mobile Horizontal Strip & Badges
+            els.mobilePhotoTotalText.textContent = state.photos.length;
+            if (hasPhotos) {
+                els.mobilePhotoCountPill.textContent = state.photos.length;
+                els.mobilePhotoCountPill.classList.remove('hidden');
+                els.clearPhotosMobileBtn.classList.remove('hidden');
+                els.mobileEmptyPhotoNote.classList.add('hidden');
+            } else {
+                els.mobilePhotoCountPill.classList.add('hidden');
+                els.clearPhotosMobileBtn.classList.add('hidden');
+                els.mobileEmptyPhotoNote.classList.remove('hidden');
+            }
+
+            els.mobilePhotoStrip.innerHTML = '';
+            state.photos.forEach((photo, idx) => {
+                const isActive = idx === state.activeIndex;
+                const card = document.createElement('div');
+                card.className = `relative w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 cursor-pointer transition ${
+                    isActive ? 'border-indigo-500 ring-2 ring-indigo-500/30' : 'border-slate-200 dark:border-studio-700'
+                }`;
+                card.innerHTML = `
+                    <img src="${photo.thumbUrl}" class="w-full h-full object-cover">
+                    <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white font-mono text-[9px] leading-none">
+                        #${idx + 1}
+                    </span>
+                    <button type="button" data-remove-idx="${idx}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white flex items-center justify-center active:bg-rose-600">
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                    </button>
+                `;
+
+                card.addEventListener('click', (e) => {
+                    const removeBtn = e.target.closest('[data-remove-idx]');
+                    if (removeBtn) {
+                        e.stopPropagation();
+                        removePhoto(Number(removeBtn.dataset.removeIdx));
+                        return;
+                    }
+                    selectPhoto(idx);
+                });
+
+                els.mobilePhotoStrip.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function removePhoto(idx) {
+            const removed = state.photos.splice(idx, 1)[0];
+            if (removed && removed.thumbUrl) {
+                URL.revokeObjectURL(removed.thumbUrl);
+            }
+
+            if (state.photos.length === 0) {
+                state.activeIndex = -1;
+                els.canvasEmptyState.classList.remove('hidden');
+                els.canvasWrapper.classList.add('hidden');
+                els.canvasFooterNav.classList.add('hidden');
+                els.dimensionBadge.textContent = '- × - px';
+                els.activeFileNameBadge.textContent = '';
+                els.compareHoldBtn.disabled = true;
+            } else {
+                const nextIdx = Math.min(idx, state.photos.length - 1);
+                selectPhoto(nextIdx);
+            }
+            renderPhotoList();
+            updateExportButtonsState();
+        }
+
+        function clearAllPhotos() {
+            state.photos.forEach(p => URL.revokeObjectURL(p.thumbUrl));
+            state.photos = [];
+            state.activeIndex = -1;
+            els.canvasEmptyState.classList.remove('hidden');
+            els.canvasWrapper.classList.add('hidden');
+            els.canvasFooterNav.classList.add('hidden');
+            els.dimensionBadge.textContent = '- × - px';
+            els.activeFileNameBadge.textContent = '';
+            els.compareHoldBtn.disabled = true;
+            renderPhotoList();
+            updateExportButtonsState();
+            showToast('Semua foto dibersihkan.');
+        }
+
+        els.clearPhotosBtn.addEventListener('click', clearAllPhotos);
+        els.clearPhotosMobileBtn.addEventListener('click', clearAllPhotos);
+
+        function selectPhoto(idx) {
+            if (idx < 0 || idx >= state.photos.length) return;
+            state.activeIndex = idx;
+            const photo = state.photos[idx];
+
+            els.canvasEmptyState.classList.add('hidden');
+            els.canvasWrapper.classList.remove('hidden');
+            els.canvasFooterNav.classList.remove('hidden');
+            els.compareHoldBtn.disabled = false;
+
+            els.dimensionBadge.textContent = `${photo.width} × ${photo.height} px`;
+            els.activeFileNameBadge.textContent = photo.name;
+            els.currentIndexLabel.textContent = idx + 1;
+            els.totalIndexLabel.textContent = state.photos.length;
+
+            els.prevPhotoBtn.disabled = idx === 0;
+            els.nextPhotoBtn.disabled = idx === state.photos.length - 1;
+
+            renderPhotoList();
+            renderPreview();
+        }
+
+        // Kalkulasi Dimensi dan Koordinat Watermark pada Resolusi Asli
+        function computeWatermarkMetrics(targetWidth, targetHeight) {
+            if (!state.watermarkImg) return null;
+
+            const wmAspect = state.watermarkImg.naturalWidth / state.watermarkImg.naturalHeight;
+            // Skala dihitung relatif terhadap sisi rata-rata/terpendek agar konsisten untuk potret & lanskap
+            const referenceSide = Math.min(targetWidth, targetHeight);
+            const wmWidth = referenceSide * (state.settings.scale / 100) * (wmAspect >= 1 ? 1.25 : 1);
+            const wmHeight = wmWidth / wmAspect;
+
+            const marginPx = referenceSide * (state.settings.margin / 100);
+            let centerX = targetWidth / 2;
+            let centerY = targetHeight / 2;
+
+            switch (state.settings.anchor) {
+                case 'top-left':
+                    centerX = marginPx + wmWidth / 2;
+                    centerY = marginPx + wmHeight / 2;
+                    break;
+                case 'top-center':
+                    centerX = targetWidth / 2;
+                    centerY = marginPx + wmHeight / 2;
+                    break;
+                case 'top-right':
+                    centerX = targetWidth - marginPx - wmWidth / 2;
+                    centerY = marginPx + wmHeight / 2;
+                    break;
+                case 'middle-left':
+                    centerX = marginPx + wmWidth / 2;
+                    centerY = targetHeight / 2;
+                    break;
+                case 'center':
+                    centerX = targetWidth / 2;
+                    centerY = targetHeight / 2;
+                    break;
+                case 'middle-right':
+                    centerX = targetWidth - marginPx - wmWidth / 2;
+                    centerY = targetHeight / 2;
+                    break;
+                case 'bottom-left':
+                    centerX = marginPx + wmWidth / 2;
+                    centerY = targetHeight - marginPx - wmHeight / 2;
+                    break;
+                case 'bottom-center':
+                    centerX = targetWidth / 2;
+                    centerY = targetHeight - marginPx - wmHeight / 2;
+                    break;
+                case 'bottom-right':
+                    centerX = targetWidth - marginPx - wmWidth / 2;
+                    centerY = targetHeight - marginPx - wmHeight / 2;
+                    break;
+                case 'custom':
+                    centerX = state.settings.customNormX * targetWidth;
+                    centerY = state.settings.customNormY * targetHeight;
+                    break;
+            }
+
+            return { wmWidth, wmHeight, centerX, centerY };
+        }
+
+        // Render Komposisi ke Canvas Target (Resolusi Penuh!)
+        function drawCompositionToCanvas(canvas, photo, skipWatermark = false) {
+            canvas.width = photo.width;
+            canvas.height = photo.height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.clearRect(0, 0, photo.width, photo.height);
+
+            // 1. Gambar Foto Asli pada Dimensi 1:1 Penuh
+            ctx.drawImage(photo.img, 0, 0, photo.width, photo.height);
+
+            if (skipWatermark || !state.watermarkImg) return;
+
+            const metrics = computeWatermarkMetrics(photo.width, photo.height);
+            if (!metrics) return;
+
+            const rad = (state.settings.rotation * Math.PI) / 180;
+            ctx.save();
+            ctx.globalAlpha = state.settings.opacity / 100;
+
+            if (state.settings.mode === 'single') {
+                ctx.translate(metrics.centerX, metrics.centerY);
+                ctx.rotate(rad);
+                ctx.drawImage(
+                    state.watermarkImg,
+                    -metrics.wmWidth / 2,
+                    -metrics.wmHeight / 2,
+                    metrics.wmWidth,
+                    metrics.wmHeight
+                );
+            } else {
+                // Mode Pola Penuh (Tiled)
+                const stepX = metrics.wmWidth * (state.settings.tileGap / 100);
+                const stepY = metrics.wmHeight * (state.settings.tileGap / 100);
+                const diag = Math.hypot(photo.width, photo.height);
+
+                ctx.translate(photo.width / 2, photo.height / 2);
+                ctx.rotate(rad);
+
+                for (let y = -diag; y <= diag; y += stepY) {
+                    const rowShift = Math.round(y / stepY) % 2 === 0 ? 0 : stepX / 2;
+                    for (let x = -diag; x <= diag; x += stepX) {
+                        ctx.drawImage(
+                            state.watermarkImg,
+                            x + rowShift - metrics.wmWidth / 2,
+                            y - metrics.wmHeight / 2,
+                            metrics.wmWidth,
+                            metrics.wmHeight
+                        );
+                    }
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // Render Pratinjau & Sesuaikan Skala Tampilan Viewport
+        function renderPreview() {
+            if (state.activeIndex < 0 || !state.photos[state.activeIndex]) return;
+            const photo = state.photos[state.activeIndex];
+            drawCompositionToCanvas(els.previewCanvas, photo, state.isComparingOriginal);
+            applyCanvasDisplayScale();
+        }
+
+        function applyCanvasDisplayScale() {
+            if (state.activeIndex < 0) return;
+            const photo = state.photos[state.activeIndex];
+            const viewportRect = els.canvasViewport.getBoundingClientRect();
+            const pad = window.innerWidth < 640 ? 20 : 48;
+            const availW = Math.max(viewportRect.width - pad, 140);
+            const availH = Math.max(viewportRect.height - pad, 140);
+
+            if (state.zoom === 'fit') {
+                const scaleX = availW / photo.width;
+                const scaleY = availH / photo.height;
+                const fitScale = Math.min(scaleX, scaleY, 1); // Jangan upscale melebihi 100% saat fit
+                els.previewCanvas.style.width = `${Math.round(photo.width * fitScale)}px`;
+                els.previewCanvas.style.height = `${Math.round(photo.height * fitScale)}px`;
+                els.zoomLabel.textContent = `${Math.round(fitScale * 100)}%`;
+            } else {
+                els.previewCanvas.style.width = `${Math.round(photo.width * state.zoom)}px`;
+                els.previewCanvas.style.height = `${Math.round(photo.height * state.zoom)}px`;
+                els.zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+            }
+        }
+
+        function updateExportButtonsState() {
+            const ready = state.photos.length > 0;
+            els.totalCountBadge.textContent = state.photos.length;
+            if (els.totalCountBadgeMobile) els.totalCountBadgeMobile.textContent = state.photos.length;
+
+            if (ready) {
+                // Desktop Buttons
+                els.downloadSingleBtn.disabled = false;
+                els.downloadSingleBtn.className = "hidden lg:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-studio-700 transition cursor-pointer active:scale-95";
+
+                els.downloadAllBtn.disabled = false;
+                els.downloadAllBtn.className = "hidden lg:flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition cursor-pointer active:scale-95";
+
+                // Mobile Bottom Bar Buttons
+                if (els.downloadSingleBtnMobile) {
+                    els.downloadSingleBtnMobile.disabled = false;
+                    els.downloadSingleBtnMobile.className = "flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-studio-800 hover:bg-slate-200 dark:hover:bg-studio-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-studio-600 transition cursor-pointer active:scale-[0.98]";
+                }
+                if (els.downloadAllBtnMobile) {
+                    els.downloadAllBtnMobile.disabled = false;
+                    els.downloadAllBtnMobile.className = "flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30 transition cursor-pointer active:scale-[0.98]";
+                }
+            } else {
+                // Desktop Buttons
+                els.downloadSingleBtn.disabled = true;
+                els.downloadSingleBtn.className = "hidden lg:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-200 dark:bg-studio-800 text-slate-400 dark:text-slate-500 cursor-not-allowed transition";
+
+                els.downloadAllBtn.disabled = true;
+                els.downloadAllBtn.className = "hidden lg:flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600/40 text-white/50 cursor-not-allowed shadow-sm transition";
+
+                // Mobile Bottom Bar Buttons
+                if (els.downloadSingleBtnMobile) {
+                    els.downloadSingleBtnMobile.disabled = true;
+                    els.downloadSingleBtnMobile.className = "flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-studio-800 text-slate-400 dark:text-slate-500 border border-slate-200/80 dark:border-studio-700 cursor-not-allowed transition";
+                }
+                if (els.downloadAllBtnMobile) {
+                    els.downloadAllBtnMobile.disabled = true;
+                    els.downloadAllBtnMobile.className = "flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold bg-indigo-600/40 text-white/50 cursor-not-allowed shadow-sm transition";
+                }
+            }
+        }
+
+        // Interaksi Drag Watermark Langsung di Atas Canvas (Mouse & Touch)
+        function getCanvasPointerPos(clientX, clientY) {
+            const rect = els.previewCanvas.getBoundingClientRect();
+            const scaleX = els.previewCanvas.width / rect.width;
+            const scaleY = els.previewCanvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function startWatermarkDrag(clientX, clientY) {
+            if (state.activeIndex < 0 || !state.watermarkImg || state.settings.mode !== 'single') return;
+            const photo = state.photos[state.activeIndex];
+            const metrics = computeWatermarkMetrics(photo.width, photo.height);
+            const pt = getCanvasPointerPos(clientX, clientY);
+
+            state.isDraggingWatermark = true;
+            state.dragStartOffset = {
+                x: pt.x - metrics.centerX,
+                y: pt.y - metrics.centerY
+            };
+        }
+
+        function moveWatermarkDrag(clientX, clientY) {
+            if (!state.isDraggingWatermark || state.activeIndex < 0) return;
+            const photo = state.photos[state.activeIndex];
+            const pt = getCanvasPointerPos(clientX, clientY);
+
+            const newCenterX = Math.max(0, Math.min(photo.width, pt.x - state.dragStartOffset.x));
+            const newCenterY = Math.max(0, Math.min(photo.height, pt.y - state.dragStartOffset.y));
+
+            state.settings.anchor = 'custom';
+            state.settings.customNormX = newCenterX / photo.width;
+            state.settings.customNormY = newCenterY / photo.height;
+
+            // Hapus highlight tombol grid 9 titik karena posisi custom
+            els.anchorBtns.forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white/80', 'dark:bg-studio-700/60');
+            });
+
+            renderPreview();
+        }
+
+        function endWatermarkDrag() {
+            state.isDraggingWatermark = false;
+        }
+
+        els.previewCanvas.addEventListener('mousedown', (e) => startWatermarkDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => moveWatermarkDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endWatermarkDrag);
+
+        els.previewCanvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                startWatermarkDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (state.isDraggingWatermark && e.touches.length === 1) {
+                moveWatermarkDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+        window.addEventListener('touchend', endWatermarkDrag);
+
+        // Kontrol Mode & Grid Posisi
+        els.modeSingleBtn.addEventListener('click', () => {
+            state.settings.mode = 'single';
+            els.modeSingleBtn.className = "py-2 px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-studio-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition";
+            els.modeTiledBtn.className = "py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5";
+            els.gridPositionControls.classList.remove('hidden');
+            els.marginControlGroup.classList.remove('hidden');
+            els.tileGapControlGroup.classList.add('hidden');
+            renderPreview();
+        });
+
+        els.modeTiledBtn.addEventListener('click', () => {
+            state.settings.mode = 'tiled';
+            els.modeTiledBtn.className = "py-2 px-2.5 rounded-lg text-xs font-semibold bg-white dark:bg-studio-700 shadow-sm text-indigo-600 dark:text-indigo-400 transition flex items-center justify-center gap-1.5";
+            els.modeSingleBtn.className = "py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+            els.gridPositionControls.classList.add('hidden');
+            els.marginControlGroup.classList.add('hidden');
+            els.tileGapControlGroup.classList.remove('hidden');
+            renderPreview();
+        });
+
+        els.anchorBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.settings.anchor = btn.dataset.anchor;
+                els.anchorBtns.forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-white/80', 'dark:bg-studio-700/60');
+                });
+                btn.classList.remove('bg-white/80', 'dark:bg-studio-700/60');
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                renderPreview();
+            });
+        });
+
+        // Kontrol Sliders
+        els.scaleSlider.addEventListener('input', (e) => {
+            state.settings.scale = Number(e.target.value);
+            els.scaleValLabel.textContent = `${state.settings.scale}%`;
+            renderPreview();
+        });
+
+        els.opacitySlider.addEventListener('input', (e) => {
+            state.settings.opacity = Number(e.target.value);
+            els.opacityValLabel.textContent = `${state.settings.opacity}%`;
+            renderPreview();
+        });
+
+        els.marginSlider.addEventListener('input', (e) => {
+            state.settings.margin = Number(e.target.value);
+            els.marginValLabel.textContent = `${state.settings.margin}%`;
+            renderPreview();
+        });
+
+        els.tileGapSlider.addEventListener('input', (e) => {
+            state.settings.tileGap = Number(e.target.value);
+            els.tileGapValLabel.textContent = `${state.settings.tileGap}%`;
+            renderPreview();
+        });
+
+        els.rotationSlider.addEventListener('input', (e) => {
+            state.settings.rotation = Number(e.target.value);
+            els.rotationValLabel.textContent = `${state.settings.rotation}°`;
+            renderPreview();
+        });
+
+        els.resetSettingsBtn.addEventListener('click', () => {
+            state.settings = {
+                mode: 'single',
+                anchor: 'bottom-right',
+                customNormX: 0.85,
+                customNormY: 0.85,
+                scale: 20,
+                opacity: 85,
+                margin: 4,
+                tileGap: 150,
+                rotation: 0
+            };
+            els.scaleSlider.value = 20;
+            els.opacitySlider.value = 85;
+            els.marginSlider.value = 4;
+            els.tileGapSlider.value = 150;
+            els.rotationSlider.value = 0;
+
+            els.scaleValLabel.textContent = '20%';
+            els.opacityValLabel.textContent = '85%';
+            els.marginValLabel.textContent = '4%';
+            els.tileGapValLabel.textContent = '150%';
+            els.rotationValLabel.textContent = '0°';
+
+            els.modeSingleBtn.click();
+            const defaultAnchorBtn = document.querySelector('[data-anchor="bottom-right"]');
+            if (defaultAnchorBtn) defaultAnchorBtn.click();
+            showToast('Pengaturan dikembalikan ke standar.');
+        });
+
+        els.applyAllBtn.addEventListener('click', () => {
+            showToast(`Pengaturan aktif diterapkan ke semua (${state.photos.length}) foto!`, 'success');
+        });
+
+        // Kontrol Zoom & Compare
+        els.zoomInBtn.addEventListener('click', () => {
+            if (state.activeIndex < 0) return;
+            const current = state.zoom === 'fit' ? 0.5 : state.zoom;
+            state.zoom = Math.min(2, Number((current + 0.15).toFixed(2)));
+            applyCanvasDisplayScale();
+        });
+
+        els.zoomOutBtn.addEventListener('click', () => {
+            if (state.activeIndex < 0) return;
+            const current = state.zoom === 'fit' ? 0.5 : state.zoom;
+            state.zoom = Math.max(0.1, Number((current - 0.15).toFixed(2)));
+            applyCanvasDisplayScale();
+        });
+
+        els.zoomFitBtn.addEventListener('click', () => {
+            state.zoom = 'fit';
+            applyCanvasDisplayScale();
+        });
+
+        const startCompare = () => {
+            if (state.activeIndex < 0) return;
+            state.isComparingOriginal = true;
+            renderPreview();
+        };
+        const endCompare = () => {
+            if (!state.isComparingOriginal) return;
+            state.isComparingOriginal = false;
+            renderPreview();
+        };
+        els.compareHoldBtn.addEventListener('mousedown', startCompare);
+        els.compareHoldBtn.addEventListener('mouseup', endCompare);
+        els.compareHoldBtn.addEventListener('mouseleave', endCompare);
+        els.compareHoldBtn.addEventListener('touchstart', startCompare, { passive: true });
+        els.compareHoldBtn.addEventListener('touchend', endCompare);
+
+        // Navigasi Prev / Next
+        els.prevPhotoBtn.addEventListener('click', () => selectPhoto(state.activeIndex - 1));
+        els.nextPhotoBtn.addEventListener('click', () => selectPhoto(state.activeIndex + 1));
+
+        // Fungsi Helper Ekspor PNG Lossless Resolusi Penuh
+        function renderPhotoToPngBlob(photo) {
+            return new Promise((resolve, reject) => {
+                const offscreenCanvas = document.createElement('canvas');
+                drawCompositionToCanvas(offscreenCanvas, photo, false);
+                offscreenCanvas.toBlob((blob) => {
+                    if (blob) resolve(blob);
+                    else reject(new Error('Gagal membuat blob PNG'));
+                }, 'image/png');
+            });
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function downloadCurrentPhoto() {
+            if (state.activeIndex < 0) return;
+            const photo = state.photos[state.activeIndex];
+            try {
+                const blob = await renderPhotoToPngBlob(photo);
+                triggerBlobDownload(blob, `${photo.baseName}_watermarked.png`);
+                showToast(`Berhasil mengunduh ${photo.baseName}_watermarked.png (${photo.width}×${photo.height}px)`, 'success');
+            } catch (err) {
+                showToast('Terjadi kesalahan saat mengekspor PNG.', 'warning');
+            }
+        }
+
+        async function downloadAllAsZip() {
+            if (state.photos.length === 0) return;
+            if (typeof JSZip === 'undefined') {
+                showToast('Library ZIP belum siap, coba beberapa saat lagi.', 'warning');
+                return;
+            }
+
+            els.progressModal.classList.remove('hidden');
+            const zip = new JSZip();
+            const total = state.photos.length;
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    const photo = state.photos[i];
+                    els.progressStatusText.textContent = `Merender PNG resolusi penuh ${i + 1} / ${total} (${photo.width}×${photo.height}px)`;
+                    els.progressBarFill.style.width = `${Math.round(((i + 1) / total) * 100)}%`;
+
+                    // Beri jeda micro-task agar UI progress bar tetap responsif
+                    await new Promise(r => setTimeout(r, 20));
+                    const blob = await renderPhotoToPngBlob(photo);
+                    zip.file(`${photo.baseName}_watermarked.png`, blob);
+                }
+
+                els.progressStatusText.textContent = 'Mengemas arsip ZIP...';
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                triggerBlobDownload(zipBlob, `Myta_Watermarked_PNG_${total}_Foto.zip`);
+                showToast(`Selesai! ${total} foto PNG resolusi penuh berhasil diunduh.`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat file ZIP.', 'warning');
+            } finally {
+                els.progressModal.classList.add('hidden');
+                els.progressBarFill.style.width = '0%';
+            }
+        }
+
+        // Event Listeners File Input & Drag-n-Drop
+        els.photoInput.addEventListener('change', (e) => {
+            handlePhotoFiles(e.target.files);
+            e.target.value = '';
+        });
+
+        els.watermarkInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                handleWatermarkFile(e.target.files[0]);
+            }
+            e.target.value = '';
+        });
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            els.photoDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                els.photoDropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+            });
+            els.wmDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                els.wmDropZone.classList.add('border-indigo-500', 'bg-indigo-500/10');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            els.photoDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                els.photoDropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            });
+            els.wmDropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                els.wmDropZone.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+            });
+        });
+
+        els.photoDropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer?.files) {
+                handlePhotoFiles(e.dataTransfer.files);
+            }
+        });
+
+        els.wmDropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer?.files?.[0]) {
+                handleWatermarkFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Download Buttons (Desktop & Mobile Bottom Bar)
+        els.downloadSingleBtn.addEventListener('click', downloadCurrentPhoto);
+        els.downloadAllBtn.addEventListener('click', downloadAllAsZip);
+        if (els.downloadSingleBtnMobile) els.downloadSingleBtnMobile.addEventListener('click', downloadCurrentPhoto);
+        if (els.downloadAllBtnMobile) els.downloadAllBtnMobile.addEventListener('click', downloadAllAsZip);
+
+        // Responsif Resize Viewport
+        window.addEventListener('resize', () => {
+            applyCanvasDisplayScale();
+        });
+
+        // Pulihkan logo watermark yang terkunci saat aplikasi dimuat
+        restoreLockedWatermarkOnBoot();
+    </script>
+</body>
+</html>
